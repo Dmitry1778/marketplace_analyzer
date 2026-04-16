@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Анализ эффективности маркетплейсов</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
+        .container { max-width: 1300px; margin: auto; background: white; padding: 20px; border-radius: 8px; }
+        h1, h2, h3 { color: #333; }
+        .marketplace-form { background: #fafafa; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 20px; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 10px; }
+        .form-group { flex: 1; min-width: 150px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #007bff; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background-color: #0056b3; }
+        .add-btn { background-color: #28a745; }
+        .add-btn:hover { background-color: #218838; }
+        .remove-btn { background-color: #dc3545; margin-top: 10px; }
+        .remove-btn:hover { background-color: #c82333; }
+        .results { margin-top: 30px; border-top: 2px solid #ddd; padding-top: 20px; }
+        .kpi-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .kpi-table th, .kpi-table td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        .kpi-table th { background-color: #007bff; color: white; }
+        .rec-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: #f9f9f9; }
+        .rec-table th, .rec-table td { border: 1px solid #ddd; padding: 8px; vertical-align: top; text-align: left; }
+        .rec-table th { background-color: #6c757d; color: white; }
+        .rec-table td:first-child { font-weight: bold; width: 20%; }
+        .settings { background: #e9ecef; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .settings .form-row { align-items: end; }
+        footer { text-align: center; margin-top: 30px; font-size: 0.8em; color: #666; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Анализ эффективности маркетплейсов</h1>
+    <p>Добавьте данные для любого количества маркетплейсов. Система рассчитает KPI и сформирует рекомендации на основе целевых показателей.</p>
+
+    <form id="analysisForm" method="POST">
+        <div class="settings">
+            <h3>Целевые показатели (пороги)</h3>
+            <div class="form-row">
+                <div class="form-group"><label>Желаемый ROI (%)</label><input type="number" name="target_roi" value="{{ .Targets.TargetROI }}" step="any"></div>
+                <div class="form-group"><label>Целевая конверсия (%)</label><input type="number" name="target_conversion" value="{{ .Targets.TargetConversion }}" step="any"></div>
+                <div class="form-group"><label>Макс. возвраты (%)</label><input type="number" name="max_return_rate" value="{{ .Targets.MaxReturnRate }}" step="any"></div>
+                <div class="form-group"><label>Макс. доля комиссии (%)</label><input type="number" name="max_commission_share" value="{{ .Targets.MaxCommissionShare }}" step="any"></div>
+                <div class="form-group"><label>Макс. доля (лог+возвр) (%)</label><input type="number" name="max_logistics_share" value="{{ .Targets.MaxLogisticsShare }}" step="any"></div>
+                <div class="form-group"><label>Макс. CPA (руб)</label><input type="number" name="max_cpa" value="{{ .Targets.MaxCPA }}" step="any"></div>
+            </div>
+        </div>
+
+        <div id="marketplacesContainer">
+            {{ if not .ShowResults }}
+                {{ range $idx, $mp := .Marketplaces }}
+                <div class="marketplace-form" data-index="{{ $idx }}">
+                    <h3>Маркетплейс {{ $idx }}</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>Название</label><input type="text" name="mp_{{ $idx }}_name" value="{{ $mp.Name }}" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Выручка (руб)</label><input type="number" name="mp_{{ $idx }}_revenue" value="{{ $mp.Revenue }}" step="any" required></div>
+                        <div class="form-group"><label>Заказы (шт)</label><input type="number" name="mp_{{ $idx }}_orders" value="{{ $mp.Orders }}" required></div>
+                        <div class="form-group"><label>Просмотры</label><input type="number" name="mp_{{ $idx }}_views" value="{{ $mp.Views }}" required></div>
+                        <div class="form-group"><label>Новые клиенты</label><input type="number" name="mp_{{ $idx }}_new_clients" value="{{ $mp.NewClients }}" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Реклама (руб)</label><input type="number" name="mp_{{ $idx }}_ad_cost" value="{{ $mp.AdCost }}" step="any" required></div>
+                        <div class="form-group"><label>Комиссия (руб)</label><input type="number" name="mp_{{ $idx }}_commission" value="{{ $mp.Commission }}" step="any" required></div>
+                        <div class="form-group"><label>Логистика (руб)</label><input type="number" name="mp_{{ $idx }}_logistics" value="{{ $mp.Logistics }}" step="any" required></div>
+                        <div class="form-group"><label>Возвраты (руб)</label><input type="number" name="mp_{{ $idx }}_returns" value="{{ $mp.ReturnCost }}" step="any" required></div>
+                        <div class="form-group"><label>Упаковка (руб)</label><input type="number" name="mp_{{ $idx }}_packaging" value="{{ $mp.Packaging }}" step="any" required></div>
+                    </div>
+                    <button type="button" class="remove-btn" onclick="removeMarketplace(this)">Удалить</button>
+                </div>
+                {{ end }}
+            {{ end }}
+        </div>
+
+        <input type="hidden" name="marketplace_count" id="marketplace_count" value="{{ if .ShowResults }}0{{ else }}{{ len .Marketplaces }}{{ end }}">
+
+        {{ if not .ShowResults }}
+        <button type="button" class="add-btn" onclick="addMarketplace()">+ Добавить маркетплейс</button>
+        <br><br>
+        <button type="submit">Рассчитать</button>
+        {{ end }}
+    </form>
+
+    {{ if .ShowResults }}
+    <div class="results">
+        <h2>Результаты расчёта KPI</h2>
+        <table class="kpi-table">
+            <thead><tr><th>Маркетплейс</th><th>ROI (%)</th><th>CPA (руб)</th><th>Конверсия (%)</th><th>Средний чек (руб)</th><th>Возвраты (%)</th></tr></thead>
+            <tbody>
+                {{ range .Results }}
+                <tr>
+                    <td>{{ .Input.Name }}</td>
+                    <td>{{ .KPIs.ROI }}</td>
+                    <td>{{ .KPIs.CPA }}</td>
+                    <td>{{ .KPIs.Conversion }}</td>
+                    <td>{{ .KPIs.AvgCheck }}</td>
+                    <td>{{ .KPIs.ReturnRate }}</td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+
+        <h2>Положительная оценка влияния эффективности маркетинговых каналов</h2>
+        <table class="rec-table">
+            <thead><tr><th>Фактор</th><th>Показатели оценки</th><th>Рекомендация</th></tr></thead>
+            <tbody>
+                {{ range .RecommendationsPos }}
+                <tr>
+                    <td>{{ .Factor }}</td>
+                    <td>{{ .Metrics }}</td>
+                    <td>{{ .Recommendation }}</td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+
+        <h2>Отрицательная оценка влияния эффективности маркетинговых каналов</h2>
+        <table class="rec-table">
+            <thead><tr><th>Фактор</th><th>Показатели оценки</th><th>Рекомендация</th></tr></thead>
+            <tbody>
+                {{ range .RecommendationsNeg }}
+                <tr>
+                    <td>{{ .Factor }}</td>
+                    <td>{{ .Metrics }}</td>
+                    <td>{{ .Recommendation }}</td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+        <br>
+        <a href="/">← Вернуться к вводу новых данных</a>
+    </div>
+    {{ end }}
+
+    <footer>Программный продукт для оценки эффективности работы на маркетплейсах (магистерская диссертация)</footer>
+</div>
+
+<script>
+    // Получаем начальное количество маркетплейсов из скрытого поля
+    let nextIndex = parseInt(document.getElementById('marketplace_count').value) || 0;
+
+    function addMarketplace() {
+        const container = document.getElementById('marketplacesContainer');
+        const idx = nextIndex++;
+        const html = `
+        <div class="marketplace-form" data-index="${idx}">
+            <h3>Маркетплейс ${idx}</h3>
+            <div class="form-row"><div class="form-group"><label>Название</label><input type="text" name="mp_${idx}_name" required></div></div>
+            <div class="form-row">
+                <div class="form-group"><label>Выручка (руб)</label><input type="number" name="mp_${idx}_revenue" step="any" required></div>
+                <div class="form-group"><label>Заказы (шт)</label><input type="number" name="mp_${idx}_orders" required></div>
+                <div class="form-group"><label>Просмотры</label><input type="number" name="mp_${idx}_views" required></div>
+                <div class="form-group"><label>Новые клиенты</label><input type="number" name="mp_${idx}_new_clients" required></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Реклама (руб)</label><input type="number" name="mp_${idx}_ad_cost" step="any" required></div>
+                <div class="form-group"><label>Комиссия (руб)</label><input type="number" name="mp_${idx}_commission" step="any" required></div>
+                <div class="form-group"><label>Логистика (руб)</label><input type="number" name="mp_${idx}_logistics" step="any" required></div>
+                <div class="form-group"><label>Возвраты (руб)</label><input type="number" name="mp_${idx}_returns" step="any" required></div>
+                <div class="form-group"><label>Упаковка (руб)</label><input type="number" name="mp_${idx}_packaging" step="any" required></div>
+            </div>
+            <button type="button" class="remove-btn" onclick="removeMarketplace(this)">Удалить</button>
+        </div>`;
+        container.insertAdjacentHTML('beforeend', html);
+        document.getElementById('marketplace_count').value = nextIndex;
+    }
+
+    function removeMarketplace(btn) {
+        const formDiv = btn.closest('.marketplace-form');
+        formDiv.remove();
+        const remaining = document.querySelectorAll('.marketplace-form').length;
+        document.getElementById('marketplace_count').value = remaining;
+        // Обновляем nextIndex, чтобы не было конфликта индексов
+        nextIndex = remaining;
+    }
+</script>
+</body>
+</html>

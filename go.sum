@@ -1,0 +1,6 @@
+github.com/mmonterroca/docxgo v0.0.0-20251101001959-251788cad489 h1:wCGtA4eWpy2ymbe41DxRt23jwcVCZpluJOj87a2o/d4=
+github.com/mmonterroca/docxgo v0.0.0-20251101001959-251788cad489/go.mod h1:ElUDlnUOqTOxvsfzAoUoc9bz7jNlZG4wrp4dVlnu2to=
+github.com/nguyenthenguyen/docx v0.0.0-20230621112118-9c8e795a11db h1:v0cW/tTMrJQyZr7r6t+t9+NhH2OBAjydHisVYxuyObc=
+github.com/nguyenthenguyen/docx v0.0.0-20230621112118-9c8e795a11db/go.mod h1:BZyH8oba3hE/BTt2FfBDGPOHhXiKs9RFmUvvXRdzrhM=
+github.com/unidoc/unioffice v1.39.0 h1:Wo5zvrzCqhyK/1Zi5dg8a5F5+NRftIMZPnFPYwruLto=
+github.com/unidoc/unioffice v1.39.0/go.mod h1:Axz6ltIZZTUUyHoEnPe4Mb3VmsN4TRHT5iZCGZ1rgnU=
